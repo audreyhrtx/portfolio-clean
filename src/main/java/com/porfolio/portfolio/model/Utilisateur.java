@@ -79,8 +79,7 @@ public class Utilisateur {
 
     @Override
     public String toString() {
-        return "utilisateur [lastname=" + lastname + ", firstName=" + firstName + ", email=" + email + ", password="
-                + password + ", role=" + role + ", pseudo=" + pseudo + "]";
+        return "utilisateur [lastname=" + lastname + ", firstName=" + firstName + ", email=" + email + ", role=" + role + ", pseudo=" + pseudo + "]";
     }
 
 }
