@@ -1,5 +1,6 @@
 package com.porfolio.portfolio.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -7,17 +8,19 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class CorsConfig {
+
+    // Source unique des origines autorisées (propriété app.cors.allowed-origins, séparées par des virgules)
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
+    public WebMvcConfigurer corsConfigurer(@Value("${app.cors.allowed-origins}") String[] allowedOrigins) {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:3000", "http://localhost:8000",
-                                "https://portfolio-n43c.onrender.com", 
-                                "https://skrimz.netlify.app")
+                        .allowedOrigins(allowedOrigins)
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("*").allowCredentials(true);
+                        .allowedHeaders("Content-Type", "Accept", "X-CSRF-TOKEN")
+                        .allowCredentials(true)
+                        .maxAge(3600);
             }
         };
     }

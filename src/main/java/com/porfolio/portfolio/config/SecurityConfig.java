@@ -1,5 +1,6 @@
 package com.porfolio.portfolio.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -16,6 +17,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.web.filter.CorsFilter;
+
+import com.porfolio.portfolio.security.AuthRateLimitFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -33,8 +37,11 @@ public class SecurityConfig {
         }
 
         @Bean
-        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        public SecurityFilterChain filterChain(HttpSecurity http,
+                        @Value("${app.rate-limit.auth-per-minute:10}") int authPerMinute) throws Exception {
                 http
+                                // Placé après CORS pour que les réponses 429 portent les en-têtes CORS
+                                .addFilterAfter(new AuthRateLimitFilter(authPerMinute), CorsFilter.class)
                                 // Le token CSRF est stocké en session et récupéré via GET /api/auth/csrf
                                 // (le cookie est cross-site, le front ne peut pas le lire). Il doit être
                                 // envoyé dans l'en-tête X-CSRF-TOKEN pour les requêtes admin.
@@ -52,7 +59,8 @@ public class SecurityConfig {
                                 // La première règle qui correspond gagne : l'ordre compte.
                                 .authorizeHttpRequests(authz -> authz
                                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                                .requestMatchers("/error").permitAll()
+                                                .requestMatchers("/error", "/actuator/health", "/actuator/health/**")
+                                                .permitAll()
 
                                                 .requestMatchers("/api/auth/login", "/api/auth/register",
                                                                 "/api/auth/logout", "/api/auth/csrf")

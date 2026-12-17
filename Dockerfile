@@ -2,15 +2,21 @@
 FROM eclipse-temurin:21-jdk AS build
 
 WORKDIR /app
-COPY . .
-RUN chmod +x ./mvnw
-RUN ./mvnw clean package -DskipTests
+# Les dépendances sont mises en cache tant que le pom ne change pas
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN chmod +x ./mvnw && ./mvnw -q dependency:go-offline
+COPY src src
+RUN ./mvnw -q clean package -DskipTests
 
 # ====== RUN ======
-FROM eclipse-temurin:21-jdk
+FROM eclipse-temurin:21-jre
 
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+RUN useradd --system --uid 1001 --no-create-home app
+COPY --from=build --chown=app:app /app/target/*.jar app.jar
+USER app
 
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

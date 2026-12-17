@@ -15,8 +15,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "paint", indexes = { @Index(name = "idx_paint_category", columnList = "category"),
+        @Index(name = "idx_paint_status", columnList = "status") })
 public class Paint {
 
     @Id

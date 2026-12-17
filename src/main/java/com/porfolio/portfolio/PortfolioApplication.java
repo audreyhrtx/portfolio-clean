@@ -14,13 +14,14 @@ public class PortfolioApplication {
 					.ignoreIfMissing() // Ne pas planter si .env n'existe pas
 					.load();
 
-			// Définir les variables d'environnement pour Spring
+			// Le .env ne remplace jamais une variable d'environnement ou une propriété déjà définie
 			dotenv.entries().forEach(entry -> {
-				System.setProperty(entry.getKey(), entry.getValue());
+				if (System.getenv(entry.getKey()) == null && System.getProperty(entry.getKey()) == null) {
+					System.setProperty(entry.getKey(), entry.getValue());
+				}
 			});
 		} catch (Exception e) {
-			System.out.println(
-					"Fichier .env non trouvé ou erreur de lecture, utilisation des variables d'environnement système");
+			System.out.println("Fichier .env illisible, utilisation des variables d'environnement système");
 		}
 
 		SpringApplication.run(PortfolioApplication.class, args);
