@@ -13,7 +13,7 @@ public class Utilisateur {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int idUser;
+    private Long idUser;
     private String lastname;
     private String firstName;
     @Column(unique = true)
@@ -35,7 +35,7 @@ public class Utilisateur {
     // this.likes = likes;
     // }
 
-    public int getIdUser() {
+    public Long getIdUser() {
         return idUser;
     }
 

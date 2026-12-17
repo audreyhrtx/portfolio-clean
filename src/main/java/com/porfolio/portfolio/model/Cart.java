@@ -1,6 +1,7 @@
 package com.porfolio.portfolio.model;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,8 +11,8 @@ public class Cart implements Serializable {
 
     private final List<CartItem> items = new ArrayList<>();
 
-    public synchronized int quantityOf(int productId) {
-        return items.stream().filter(i -> i.getIdPaint() == productId).mapToInt(CartItem::getQuantity).sum();
+    public synchronized int quantityOf(Long productId) {
+        return items.stream().filter(i -> i.getIdPaint().equals(productId)).mapToInt(CartItem::getQuantity).sum();
     }
 
     public synchronized boolean isFull() {
@@ -20,7 +21,7 @@ public class Cart implements Serializable {
 
     public synchronized void addItem(CartItem item) {
         for (CartItem i : items) {
-            if (i.getIdPaint() == item.getIdPaint()) {
+            if (i.getIdPaint().equals(item.getIdPaint())) {
                 i.setQuantity(i.getQuantity() + item.getQuantity());
                 return;
             }
@@ -28,12 +29,12 @@ public class Cart implements Serializable {
         items.add(item);
     }
 
-    public synchronized void removeItem(int productId) {
-        items.removeIf(i -> i.getIdPaint() == productId);
+    public synchronized void removeItem(Long productId) {
+        items.removeIf(i -> i.getIdPaint().equals(productId));
     }
 
-    public synchronized double getTotal() {
-        return items.stream().mapToDouble(CartItem::getTotalPrice).sum();
+    public synchronized BigDecimal getTotal() {
+        return items.stream().map(CartItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public synchronized List<CartItem> getItems() {

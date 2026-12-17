@@ -32,3 +32,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Le front a son propre dépôt git
+skrim-front/

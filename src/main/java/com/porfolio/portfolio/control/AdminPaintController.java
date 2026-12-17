@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.porfolio.portfolio.dto.PaintRequest;
 import com.porfolio.portfolio.model.Paint;
 import com.porfolio.portfolio.model.PaintImage;
+import com.porfolio.portfolio.model.PaintStatus;
 import com.porfolio.portfolio.repository.PaintRepository;
 
 import jakarta.validation.Valid;
@@ -39,7 +40,7 @@ public class AdminPaintController {
     @Transactional
     public Paint create(@Valid @RequestBody PaintRequest request) {
         Paint paint = new Paint();
-        paint.setDateCreation(LocalDate.now().toString());
+        paint.setDateCreation(LocalDate.now());
         apply(paint, request);
         return paintRepository.save(paint);
     }
@@ -67,7 +68,7 @@ public class AdminPaintController {
         paint.setDescription(request.description());
         paint.setCategory(request.category().trim());
         paint.setPrice(request.price());
-        paint.setStatus(request.status() == null ? "available" : request.status());
+        paint.setStatus(request.status() == null ? PaintStatus.AVAILABLE : request.status());
         paint.setQuantity(request.quantity() == null ? 1 : request.quantity());
         paint.setDimensions(new ArrayList<>(request.dimensions() == null ? List.of() : request.dimensions()));
 

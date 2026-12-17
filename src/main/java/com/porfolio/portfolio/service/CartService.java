@@ -10,6 +10,7 @@ import com.porfolio.portfolio.dto.CartImage;
 import com.porfolio.portfolio.model.Cart;
 import com.porfolio.portfolio.model.CartItem;
 import com.porfolio.portfolio.model.Paint;
+import com.porfolio.portfolio.model.PaintStatus;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -29,7 +30,7 @@ public class CartService {
 
     // Prix, nom et images viennent de la base, jamais du client
     public void add(Paint paint, int quantity, HttpSession session) {
-        if ("sold".equalsIgnoreCase(paint.getStatus())) {
+        if (paint.getStatus() == PaintStatus.SOLD) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Produit indisponible");
         }
         Cart cart = getCart(session);
@@ -46,7 +47,7 @@ public class CartService {
         cart.addItem(new CartItem(paint.getIdPaint(), paint.getName(), paint.getPrice(), quantity, images));
     }
 
-    public void removeProduct(int productId, HttpSession session) {
+    public void removeProduct(Long productId, HttpSession session) {
         getCart(session).removeItem(productId);
     }
 

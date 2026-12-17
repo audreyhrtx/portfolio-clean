@@ -1,6 +1,7 @@
 package com.porfolio.portfolio.model;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.porfolio.portfolio.dto.CartImage;
@@ -8,13 +9,13 @@ import com.porfolio.portfolio.dto.CartImage;
 // Ligne de panier stockée en session : copie simple (pas d'entité JPA détachée)
 public class CartItem implements Serializable {
 
-    private final int idPaint;
+    private final Long idPaint;
     private final String name;
-    private final double price;
+    private final BigDecimal price;
     private int quantity;
     private final List<CartImage> imagesUrl;
 
-    public CartItem(int idPaint, String name, double price, int quantity, List<CartImage> imagesUrl) {
+    public CartItem(Long idPaint, String name, BigDecimal price, int quantity, List<CartImage> imagesUrl) {
         this.idPaint = idPaint;
         this.name = name;
         this.price = price;
@@ -22,7 +23,7 @@ public class CartItem implements Serializable {
         this.imagesUrl = imagesUrl;
     }
 
-    public int getIdPaint() {
+    public Long getIdPaint() {
         return idPaint;
     }
 
@@ -30,7 +31,7 @@ public class CartItem implements Serializable {
         return name;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
@@ -46,7 +47,7 @@ public class CartItem implements Serializable {
         return imagesUrl;
     }
 
-    public double getTotalPrice() {
-        return price * quantity;
+    public BigDecimal getTotalPrice() {
+        return price.multiply(BigDecimal.valueOf(quantity));
     }
 }

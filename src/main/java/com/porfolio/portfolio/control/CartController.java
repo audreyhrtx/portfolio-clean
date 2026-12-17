@@ -38,7 +38,7 @@ public class CartController {
     }
 
     @DeleteMapping("/remove/{productId}")
-    public ResponseEntity<Void> removeProduct(@PathVariable int productId, HttpSession session) {
+    public ResponseEntity<Void> removeProduct(@PathVariable Long productId, HttpSession session) {
         cartService.removeProduct(productId, session);
         return new ResponseEntity<>(HttpStatus.ACCEPTED);
     }

@@ -1,5 +1,7 @@
 package com.porfolio.portfolio.model;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.hibernate.annotations.Fetch;
@@ -10,6 +12,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -25,7 +29,7 @@ public class Paint {
 
     @Id
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
-    private int idPaint;
+    private Long idPaint;
     private String name;
     @Column(length = 8000)
     private String description;
@@ -34,14 +38,17 @@ public class Paint {
     @Fetch(FetchMode.SUBSELECT)
     private List<PaintImage> imagesUrl;
     private String category;
-    private String dateCreation;
-    private double price;
+    private LocalDate dateCreation;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price = BigDecimal.ZERO;
     @ElementCollection(fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)
     @CollectionTable(name = "paint_dimensions", joinColumns = @JoinColumn(name = "id_paint"))
     @Column(name = "dimension")
     private List<String> dimensions;
-    private String status; // "available", "sold",
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaintStatus status = PaintStatus.AVAILABLE;
 
     @Column(nullable = false, columnDefinition = "integer default 1")
     private int quantity = 1;
@@ -54,11 +61,11 @@ public class Paint {
         this.quantity = quantity;
     }
 
-    public int getIdPaint() {
+    public Long getIdPaint() {
         return idPaint;
     }
 
-    public void setIdPaint(int idPaint) {
+    public void setIdPaint(Long idPaint) {
         this.idPaint = idPaint;
     }
 
@@ -94,19 +101,19 @@ public class Paint {
         this.category = category;
     }
 
-    public String getDateCreation() {
+    public LocalDate getDateCreation() {
         return dateCreation;
     }
 
-    public void setDateCreation(String dateCreation) {
+    public void setDateCreation(LocalDate dateCreation) {
         this.dateCreation = dateCreation;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
@@ -118,23 +125,18 @@ public class Paint {
         this.dimensions = dimensions;
     }
 
-    public String getStatus() {
+    public PaintStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(PaintStatus status) {
         this.status = status;
     }
 
     @Override
     public String toString() {
-        return "Paint [idPaint=" + idPaint + ", name=" + name + ", description=" + description + ", imagesUrl="
-                + imagesUrl + ", category=" + category + ", dateCreation=" + dateCreation + ", price=" + price
-                + ", dimensions=" + dimensions + ", status=" + status + "quantity" + quantity + "]";
-    }
-
-    public double getTotalPrice() {
-        return price * quantity;
+        return "Paint [idPaint=" + idPaint + ", name=" + name + ", category=" + category + ", price=" + price
+                + ", status=" + status + ", quantity=" + quantity + "]";
     }
 
 }

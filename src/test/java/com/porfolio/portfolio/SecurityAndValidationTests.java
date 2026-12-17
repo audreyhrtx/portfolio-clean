@@ -82,4 +82,39 @@ class SecurityAndValidationTests {
 		mvc.perform(post("/api/cart/add").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"productId\":999999,\"quantity\":1}")).andExpect(status().isNotFound());
 	}
+
+	@Test
+	@WithMockUser(roles = "ADMIN")
+	void paintToCartFlowKeepsExactPricesAndStatusFormat() throws Exception {
+		String paint = "{\"name\":\"Lune\",\"category\":\"Cosmos\",\"price\":19.99,\"quantity\":3,\"status\":\"available\",\"imageUrls\":[\"/images/a.jpg\"]}";
+		String created = mvc.perform(post("/api/admin/paints").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content(paint)).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("available"))
+				.andReturn().getResponse().getContentAsString();
+		long id = new com.fasterxml.jackson.databind.ObjectMapper().readTree(created).get("idPaint").asLong();
+
+		mvc.perform(post("/api/admin/paints").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\"X\",\"category\":\"c\",\"price\":1.234,\"status\":\"inconnu\"}"))
+				.andExpect(status().isBadRequest());
+
+		MockHttpSession session = new MockHttpSession();
+		mvc.perform(post("/api/cart/add").session(session).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"productId\":" + id + ",\"quantity\":3}")).andExpect(status().isAccepted());
+		mvc.perform(post("/api/cart/add").session(session).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"productId\":" + id + ",\"quantity\":1}")).andExpect(status().isConflict());
+		mvc.perform(get("/api/cart").session(session)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.total").value(59.97))
+				.andExpect(jsonPath("$.items[0].idPaint").value(id))
+				.andExpect(jsonPath("$.items[0].imagesUrl[0].url").value("/images/a.jpg"));
+		mvc.perform(get("/paints/" + id)).andExpect(status().isOk()).andExpect(jsonPath("$.price").value(19.99));
+	}
+
+	@Test
+	void publicEndpointsWorkAndSearchTreatsWildcardsAsText() throws Exception {
+		mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+		mvc.perform(get("/paints/mayLike")).andExpect(status().is2xxSuccessful());
+		mvc.perform(get("/paints/query/50_off")).andExpect(status().isNoContent());
+		mvc.perform(get("/paints/query/" + "a".repeat(101))).andExpect(status().isBadRequest());
+		mvc.perform(get("/paints/999999")).andExpect(status().isNotFound());
+		mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
+	}
 }
