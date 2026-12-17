@@ -1,15 +1,19 @@
 package com.porfolio.portfolio.service;
 
 import java.util.List;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.porfolio.portfolio.dto.CartImage;
 import com.porfolio.portfolio.model.Cart;
+import com.porfolio.portfolio.model.CartItem;
 import com.porfolio.portfolio.model.Paint;
-import com.porfolio.portfolio.model.PaintImage;
 
 import jakarta.servlet.http.HttpSession;
 
 @Service
-// @SessionScope // Pour garder le panier en mémoire de session (marche pas)
 public class CartService {
 
     private static final String CART_SESSION_KEY = "shopping_cart";
@@ -20,31 +24,33 @@ public class CartService {
             cart = new Cart();
             session.setAttribute(CART_SESSION_KEY, cart);
         }
-        System.out.println("Getting cart with " + cart.getItems().size() + " items");
         return cart;
     }
 
-    public void add(int productId, String name, double price, int quantity, List<PaintImage> images,
-            HttpSession session) {
+    // Prix, nom et images viennent de la base, jamais du client
+    public void add(Paint paint, int quantity, HttpSession session) {
+        if ("sold".equalsIgnoreCase(paint.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Produit indisponible");
+        }
         Cart cart = getCart(session);
+        int alreadyInCart = cart.quantityOf(paint.getIdPaint());
+        if (alreadyInCart + quantity > paint.getQuantity()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock insuffisant");
+        }
+        if (alreadyInCart == 0 && cart.isFull()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Panier plein");
+        }
 
-        Paint item = new Paint();
-        item.setIdPaint(productId);
-        item.setName(name);
-        item.setPrice(price);
-        item.setQuantity(quantity);
-        item.setImagesUrl(images);
-        cart.addItem(item);
-        System.out.println("Cart after adding: " + cart.getItems().size() + " items");
+        List<CartImage> images = paint.getImagesUrl() == null ? List.of()
+                : paint.getImagesUrl().stream().map(i -> new CartImage(i.getId(), i.getUrl())).toList();
+        cart.addItem(new CartItem(paint.getIdPaint(), paint.getName(), paint.getPrice(), quantity, images));
     }
 
     public void removeProduct(int productId, HttpSession session) {
-        Cart cart = getCart(session);
-        cart.removeItem(productId);
+        getCart(session).removeItem(productId);
     }
 
     public void clearCart(HttpSession session) {
-        Cart cart = getCart(session);
-        cart.clear();
+        getCart(session).clear();
     }
 }

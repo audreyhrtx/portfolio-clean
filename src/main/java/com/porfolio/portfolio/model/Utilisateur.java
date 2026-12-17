@@ -1,5 +1,8 @@
 package com.porfolio.portfolio.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,9 +16,12 @@ public class Utilisateur {
     private int idUser;
     private String lastname;
     private String firstName;
+    @Column(unique = true)
     private String email;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String role;
+    @Column(unique = true)
     private String pseudo;
     // @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, orphanRemoval
     // = true)
@@ -28,6 +34,10 @@ public class Utilisateur {
     // public void setLikes(List<Paint> likes) {
     // this.likes = likes;
     // }
+
+    public int getIdUser() {
+        return idUser;
+    }
 
     public String getLastname() {
         return lastname;

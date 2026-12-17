@@ -14,4 +14,8 @@ public interface UtilisateurRepository extends CrudRepository<Utilisateur, Long>
 
     Optional<Utilisateur> findByPseudo(String pseudo);
 
+    boolean existsByEmail(String email);
+
+    boolean existsByPseudoIgnoreCase(String pseudo);
+
 }

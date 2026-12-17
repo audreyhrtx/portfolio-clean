@@ -1,8 +1,5 @@
 package com.porfolio.portfolio.control;
 
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.porfolio.portfolio.dto.AddToCartRequest;
 import com.porfolio.portfolio.model.Cart;
@@ -20,19 +18,18 @@ import com.porfolio.portfolio.repository.PaintRepository;
 import com.porfolio.portfolio.service.CartService;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/cart")
-
 public class CartController {
 
     private final CartService cartService;
+    private final PaintRepository paintRepository;
 
-    @Autowired
-    private PaintRepository paintRepository;
-
-    public CartController(CartService cartService) {
+    public CartController(CartService cartService, PaintRepository paintRepository) {
         this.cartService = cartService;
+        this.paintRepository = paintRepository;
     }
 
     @GetMapping
@@ -49,27 +46,14 @@ public class CartController {
     @DeleteMapping("/clear")
     public ResponseEntity<Void> clearCart(HttpSession session) {
         cartService.clearCart(session);
-        return new ResponseEntity<>(null, HttpStatus.ACCEPTED);
+        return new ResponseEntity<>(HttpStatus.ACCEPTED);
     }
 
     @PostMapping("/add")
-    public ResponseEntity<Paint> addProduct(@RequestBody AddToCartRequest request, HttpSession session) {
-        Optional<Paint> paintOpt = paintRepository.findById(request.getProductId());
-        if (paintOpt.isEmpty()) {
-            System.out.println("Paint not found with ID: " + request.getProductId());
-            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
-        }
-
-        Paint paint = paintOpt.get();
-        System.out.println("Found paint: " + paint.getName());
-
-        cartService.add(
-                paint.getIdPaint(),
-                paint.getName(),
-                paint.getPrice(),
-                request.getQuantity(),
-                paint.getImagesUrl(), session);
-
+    public ResponseEntity<Paint> addProduct(@Valid @RequestBody AddToCartRequest request, HttpSession session) {
+        Paint paint = paintRepository.findById(request.getProductId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produit introuvable"));
+        cartService.add(paint, request.getQuantity(), session);
         return new ResponseEntity<>(paint, HttpStatus.ACCEPTED);
     }
 
