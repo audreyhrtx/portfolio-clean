@@ -36,6 +36,10 @@ public class SecurityConfig {
                                                 // 🚨 AJOUTEZ VOTRE API D'AUTHENTIFICATION ICI (OBLIGATOIRE !)
                                                 .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
 
+                                                // Doit rester AVANT la règle GET "/**" (la première règle qui
+                                                // correspond gagne)
+                                                .requestMatchers("/users/**").hasRole("ADMIN")
+
                                                 // ✅ Règle pour toutes les requêtes GET (Lecture)
                                                 // C'est souvent la seule chose dont a besoin un portfolio public
                                                 .requestMatchers(HttpMethod.GET, "/**").permitAll() // Autorise TOUTES
