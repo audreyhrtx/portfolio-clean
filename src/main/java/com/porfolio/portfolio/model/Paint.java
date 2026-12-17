@@ -2,11 +2,15 @@ package com.porfolio.portfolio.model;
 
 import java.util.List;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -21,12 +25,15 @@ public class Paint {
     private String name;
     @Column(length = 8000)
     private String description;
-    @OneToMany(mappedBy = "paint", cascade = CascadeType.ALL, orphanRemoval = true)
+    // EAGER + SUBSELECT : nécessaire avec open-in-view=false, et évite le MultipleBagFetchException
+    @OneToMany(mappedBy = "paint", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<PaintImage> imagesUrl;
     private String category;
     private String dateCreation;
     private double price;
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     @CollectionTable(name = "paint_dimensions", joinColumns = @JoinColumn(name = "id_paint"))
     @Column(name = "dimension")
     private List<String> dimensions;
